@@ -48,3 +48,25 @@ The application uses a simple data model with meaningful identifiers:
    - Grade level
 
 All data is stored in memory, which means data will be reset when the server restarts.
+# Mergington High School Activities API
+
+The API keeps an email-identified student profile separate from activity
+registrations. Profiles store a normalized name, school email, and grade level.
+Existing activity participant emails remain supported as profile identifiers.
+
+## Student profile data
+
+- Student names must contain 2-80 characters using letters, spaces, periods,
+  apostrophes, or hyphens.
+- Grade level must be `9`, `10`, `11`, or `12`.
+- Email addresses are trimmed and lowercased and must end in
+  `@mergington.edu`.
+- `POST /students?email=...&name=...&grade=...` creates or updates a profile.
+- `GET /students/{email}` retrieves a profile.
+- `GET /activities` includes both the existing `participants` email list and
+  `participant_profiles` for teacher-facing member information.
+
+The existing `POST /activities/{activity_name}/signup` and
+`DELETE /activities/{activity_name}/unregister` endpoints continue to accept
+email identifiers. Signup and profile creation are separate operations, so
+existing clients can keep using the original signup workflow.
