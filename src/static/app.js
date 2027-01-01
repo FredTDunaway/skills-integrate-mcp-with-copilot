@@ -4,6 +4,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const signupForm = document.getElementById("signup-form");
   const messageDiv = document.getElementById("message");
 
+  function escapeHtml(value) {
+    const element = document.createElement("span");
+    element.textContent = value;
+    return element.innerHTML;
+  }
+
   // Function to fetch activities from API
   async function fetchActivities() {
     try {
@@ -27,10 +33,10 @@ document.addEventListener("DOMContentLoaded", () => {
             ? `<div class="participants-section">
               <h5>Participants:</h5>
               <ul class="participants-list">
-                ${details.participants
+                ${details.participant_profiles
                   .map(
-                    (email) =>
-                      `<li><span class="participant-email">${email}</span><button class="delete-btn" data-activity="${name}" data-email="${email}">❌</button></li>`
+                    (profile) =>
+                      `<li><span class="participant-profile"><strong>${escapeHtml(profile.name)}</strong> — Grade ${escapeHtml(profile.grade)}<br><span class="participant-email">${escapeHtml(profile.email)}</span></span><button class="delete-btn" data-activity="${name}" data-email="${escapeHtml(profile.email)}">❌</button></li>`
                   )
                   .join("")}
               </ul>
@@ -114,10 +120,26 @@ document.addEventListener("DOMContentLoaded", () => {
   signupForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
+    const name = document.getElementById("name").value;
     const email = document.getElementById("email").value;
+    const grade = document.getElementById("grade").value;
     const activity = document.getElementById("activity").value;
 
     try {
+      const profileResponse = await fetch(
+        `/students?${new URLSearchParams({ email, name, grade })}`,
+        { method: "POST" }
+      );
+
+      if (!profileResponse.ok) {
+        const profileResult = await profileResponse.json();
+        messageDiv.textContent =
+          profileResult.detail || "Unable to create student profile";
+        messageDiv.className = "error";
+        messageDiv.classList.remove("hidden");
+        return;
+      }
+
       const response = await fetch(
         `/activities/${encodeURIComponent(
           activity
